@@ -102,6 +102,18 @@ async function appRoute(request, env, path) {
     await env.APPKV.put("videos", JSON.stringify(cur));
     return json({ videos: cur });
   }
+  if (path.startsWith("/app/audio/")) {
+    if (request.method !== "GET" && request.method !== "HEAD") return new Response("method", { status: 405 });
+    const ok = await validSession(request, env);
+    if (!ok) return new Response("locked", { status: 401, headers: { "cache-control": "no-store" } });
+    const file = await env.ASSETS.fetch(request);
+    if (!file.ok) return new Response("not found", { status: 404, headers: { "cache-control": "no-store" } });
+    const hd = new Headers(file.headers);
+    hd.set("cache-control", "private, max-age=86400");
+    hd.set("content-disposition", "inline");
+    hd.set("x-robots-tag", "noindex");
+    return new Response(file.body, { status: file.status, headers: hd });
+  }
   if (path.startsWith("/app/dialoge/")) {
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("method", { status: 405 });
     const ok = await validSession(request, env);

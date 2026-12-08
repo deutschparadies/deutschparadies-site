@@ -7661,7 +7661,7 @@ function lessonPct(l){const d=S.done[l.id]||{};const M=modsOf(l).filter(m=>m[0]!
 
 // ---------- router ----------
 let route={v:"home"};
-function go(r,noPush){route=r;try{sessionStorage.setItem("dp_route",JSON.stringify(r))}catch(e){};if(!noPush){try{history.pushState(r,"")}catch(e){}}render();window.scrollTo(0,0)}
+function go(r,noPush){try{if(__mp3){__mp3.pause();__mp3=null}}catch(e){}route=r;try{sessionStorage.setItem("dp_route",JSON.stringify(r))}catch(e){};if(!noPush){try{history.pushState(r,"")}catch(e){}}render();window.scrollTo(0,0)}
 window.addEventListener("popstate",e=>{const pv=document.getElementById("pdfOv");if(pv&&!(e.state&&e.state.pdf)){pv.remove();return}go(e.state||{v:"home"},true)});
 try{const r=JSON.parse(sessionStorage.getItem("dp_route"));if(r)route=r}catch(e){}
 
@@ -7838,6 +7838,7 @@ function runner(f,mod,items,title){
 }
 
 // ---------- Lesen ----------
+var __mp3=null;function playMp3(btn,src,fb){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(__mp3&&__mp3.__src===src){if(__mp3.paused)__mp3.play();else __mp3.pause();return}if(__mp3){__mp3.pause()}const a=new Audio(src);a.__src=src;__mp3=a;let ok=false;a.onplaying=()=>{ok=true};a.onerror=()=>{if(!ok){__mp3=null;fb()}};a.play().catch(()=>{if(!ok){__mp3=null;fb()}})}
 function storyMod(f){
   const t=f.l.story,ans={};const words=t.p.join(" ").split(/\s+/).length;
   app.innerHTML=header(f,"Geschichte")+`<article class="card story"><span class="skick">Geschichte · Lektion ${f.l.n}</span><h2 class="stitle">${esc(t.title)}</h2>
@@ -7848,7 +7849,7 @@ function storyMod(f){
   <div class="card" style="margin-top:12px"><h3 style="margin-top:0">Wortschatz &amp; Redemittel</h3><div class="ctab stab"><table><thead><tr><th>Wort</th><th>${({ro:"Traducere",ar:"المعنى",en:"Meaning"})[L()]||"Traducere"}</th><th>Beispiel</th></tr></thead><tbody>${t.words.map(w=>`<tr><td><b>${artHtml(w[0])}</b></td><td${rtl()}>${esc(tr(w))}</td><td>${esc(w[4])}</td></tr>`).join("")}</tbody></table></div></div>
   <div class="card" style="margin-top:12px"><h3 style="margin-top:0">Richtig oder falsch?</h3>${t.q.map((q,k)=>`<div class="tfq"><b>${k+1}. ${esc(q[0])}</b><div class="tf"><button class="opt" data-q="${k}" data-v="1">Richtig</button><button class="opt" data-q="${k}" data-v="0">Falsch</button></div></div>`).join("")}<div class="feedback" id="fb" hidden></div></div>
   <div class="actions"><button class="btn" data-go-lesson="${f.l.id}">Zur Lektion</button></div>`;
-  app.querySelector("#readAll").onclick=()=>say(t.title+". "+t.p.join(" "),0.88);
+  app.querySelector("#readAll").onclick=function(){playMp3(this,"audio/s-"+f.l.id+".mp3",()=>say(t.title+". "+t.p.join(" "),0.88))};
   if(typeof wrapWords==="function")app.querySelectorAll(".sbody p").forEach(p=>{try{wrapWords(p)}catch(e){}});
   app.querySelectorAll(".tf .opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.q;if(k in ans)return;const v=b.dataset.v==="1";ans[k]=v===t.q[k][1];
     b.classList.add(ans[k]?"ok":"bad");if(!ans[k])b.parentNode.querySelector(`[data-v="${t.q[k][1]?1:0}"]`).classList.add("ok");if(ans[k])addPts(10);
@@ -7862,7 +7863,7 @@ function reading(f){
   ${t.q.map((q,k)=>`<div class="tfq"><b>${k+1}. ${esc(q[0])}</b><div class="tf"><button class="opt" data-q="${k}" data-v="1">Richtig</button><button class="opt" data-q="${k}" data-v="0">Falsch</button></div></div>`).join("")}
   <div class="feedback" id="fb" hidden></div></div>
   <div class="actions"><button class="btn" data-go-lesson="${f.l.id}">Zur Lektion</button></div>`;
-  app.querySelector("#readAll").onclick=()=>say(t.de,0.88);
+  app.querySelector("#readAll").onclick=function(){playMp3(this,"audio/t-"+f.l.id+".mp3",()=>say(t.de,0.88))};
   app.querySelectorAll(".tf .opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.q;if(k in ans)return;const v=b.dataset.v==="1";ans[k]=v===t.q[k][1];
     b.classList.add(ans[k]?"ok":"bad");if(!ans[k])b.parentNode.querySelector(`[data-v="${t.q[k][1]?1:0}"]`).classList.add("ok");if(ans[k])addPts(10);
     if(Object.keys(ans).length===t.q.length){const s=Object.values(ans).filter(Boolean).length;const fb=app.querySelector("#fb");fb.hidden=false;fb.className="feedback "+(s===t.q.length?"ok":"bad");fb.textContent=`${s} von ${t.q.length} richtig`;markMod(f.l.id,"text",Math.round(s/t.q.length*100))}});
