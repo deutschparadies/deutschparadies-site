@@ -5,5 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sL -o f.bin "https://drive.usercontent.google.com/download?id=1f1zE16sbNrZr-t0AsMzqhZLauFeNLSMO&export=download&confirm=t"; echo "RES dl $(stat -c%s f.bin) $(file -b f.bin | cut -c1-50)"; grep -o "<title>[^<]*" f.bin | sed "s/^/RES /"
-          curl -sL -A x 'https://drive.google.com/embeddedfolderview?id=1e38ahsFLDcvPPDZe5esYHLKEMWNYJLA8' > h.html; echo "RES html $(wc -c < h.html) entries $(grep -o 'flip-entry"' h.html | wc -l)"; grep -o 'Sicher_akt[^<"]*' h.html | head -3 | sed 's/^/RES /'
+          curl -sL -o f.bin 'https://zapier.com/engine/hydrate/29160413/.eJwtUF1vwiAU_S887EnbgrOuJmbTfZpVt8TsxReCQFtiCx1cbJzxv782vl3Oxz3nckHcaJAaKJxbieZojUZIaQdMc0mVCMi7MWUtX6w6yed8vfxeP-GITCMShNw7MI130g5SkuE0uceTEWKcGx-WDuhDliV4Ng2ohypEKc5AGT2Q6SyZpHgayELJWlDNmr6FkCdaqFqGjGPHbOnQ_IJuDW94I6Eyfb_qLCwDY110Yw5eizAEh7d1LwBo3TyOu66LyuEY1ioXcdPEor8qPpG4t7oYF_jvFafusLV7O4Zk6TZ_v9U-Z_5NbvPd5uuR1bBopFDszhlvuVwI0-naMPETokYIFPTJaKd4FT6FHYGuCCXjJKOfK5onM_phpJWaErr0RckOkpIiatpJ8BbGNgyCuX9er9d_ImmJYA:1xbL6g:qs5oEcbUghN1ij_IVZF_HGi8KhyOwzD7hFWmNbovSxM'; echo "RES $(stat -c%s f.bin) $(file -b f.bin | cut -c1-60) $(md5sum f.bin | cut -c1-32)"
