@@ -5,4 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sL -A "Mozilla/5.0 (compatible; DeutschparadiesLernraum/1.0)" "https://drive.google.com/embeddedfolderview?id=1e38ahsFLDcvPPDZe5esYHLKEMWNYJLA8#list" | grep -o 'flip-entry-title">[^<]*' | sed 's/.*">/RES /'
+          curl -sL -A "Mozilla/5.0 (compatible; DeutschparadiesLernraum/1.0)" "https://drive.google.com/embeddedfolderview?id=1e38ahsFLDcvPPDZe5esYHLKEMWNYJLA8#list" | grep -o 'flip-entry-title">[^<]*' | sed 's/.*">/RES /'; echo RES COUNT; curl -sL -A x 'https://drive.google.com/embeddedfolderview?id=1e38ahsFLDcvPPDZe5esYHLKEMWNYJLA8' | grep -c flip-entry-title; curl -sL -A x 'https://drive.google.com/embeddedfolderview?id=1e38ahsFLDcvPPDZe5esYHLKEMWNYJLA8' | grep -o '<title>[^<]*'
