@@ -5,4 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for id in 1_dVRmupt85OAAb-E2E95Ko2f90lAXd57 1pOXRMIHwzjkRwfwkeafbbcinGd6q-K21; do echo "=== $id"; curl -sL -A "Mozilla/5.0 (compatible; DeutschparadiesLernraum/1.0)" "https://drive.google.com/embeddedfolderview?id=$id#list" | sed 's/<style[^<]*<\/style>//g' | tr '\n' ' ' | sed 's/<script[^>]*>[^<]*<\/script>//g' | cut -c1-2500; echo; done
+          for id in 1wVBtEJQ_XcwU3OIYaGwe6KfVBEnQl4PN 1giMyzhJW_xtLS11D_f9EKfHb8GkE3dtf 1Ayaw9m-HluBn-1N_euF30AGROIP85o19; do echo "=== $id"; curl -sL -A "Mozilla/5.0 (compatible; DeutschparadiesLernraum/1.0)" "https://drive.google.com/embeddedfolderview?id=$id#list" | grep -o 'flip-entry-title">[^<]*\|<title>[^<]*' | head -5 | tr '\n' '|'; echo; done
