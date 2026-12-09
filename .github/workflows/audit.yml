@@ -5,7 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for x in A22CD1:1_dVRmupt85OAAb-E2E95Ko2f90lAXd57 A22CD2:1c1D3viSk-f_j2QxlgsV88mhH7f-CLOto B12CD1:17S96FSEMoG8vMZv3ayMwsVhVUA6NU_Mh B12CD2:17VVNfr2J0mRw9ppTt6c31gwUwxjfX4Ps B11L1:1pOXRMIHwzjkRwfwkeafbbcinGd6q-K21 B11L2:1Yj1LbmQEwuerk3VXWDUzwxxJjyQ4UGeY B11L3:1A0zjRQiQpCaz5ruHb0fxJapcrc9tDcIx B11L4:1QeL0hIi_j5jflLFzj9Bv7NfUF_S26E_u B11L5:1W56h6LbvsrYqiu8d024G48hpQ1r0f0Uz B11L6:1m815cDxRdOMLKxvtUAG3o7LcBW0TuuzQ B11L7:1K8q-YJEnyJez5S0yFsPv1M2gPijgWnKK B22L7:1luf59C_6kvPoI84a7gnAF3GkFgog_tAj B22L8:1UCZx9EuekwTGuvZ1himfmG86wZB_sS4N B22L9:1Kia0dpCL5OE5C9-A9vw5sRVDOm0v2ZBl B22L10:1OCwJ-g99ik_CH-HYkhc8HE4d-NU0sacZ B22L11:1_uAV8ymsBQ41iJSsbmELo00M5Ypn24vL B22L12:1XCn8Z0P9G9rX6HCeqEQRNnoi8-9q2koR; do
-            n=${x%%:*}; id=${x#*:}; echo "=== $n"
-            curl -sL "https://drive.google.com/embeddedfolderview?id=$id" | grep -o 'flip-entry-title">[^<]*' | sed 's/flip-entry-title">//' | sed 's/&amp;/\&/g' | sort -V | tr '\n' '|'; echo
-          done
+          cat > a.mjs <<'JS'
+          const F={A22CD1:"1_dVRmupt85OAAb-E2E95Ko2f90lAXd57",A22CD2:"1c1D3viSk-f_j2QxlgsV88mhH7f-CLOto",B12CD1:"17S96FSEMoG8vMZv3ayMwsVhVUA6NU_Mh",B12CD2:"17VVNfr2J0mRw9ppTt6c31gwUwxjfX4Ps",B11L1:"1pOXRMIHwzjkRwfwkeafbbcinGd6q-K21",B11L2:"1Yj1LbmQEwuerk3VXWDUzwxxJjyQ4UGeY",B11L3:"1A0zjRQiQpCaz5ruHb0fxJapcrc9tDcIx",B11L4:"1QeL0hIi_j5jflLFzj9Bv7NfUF_S26E_u",B11L5:"1W56h6LbvsrYqiu8d024G48hpQ1r0f0Uz",B11L6:"1m815cDxRdOMLKxvtUAG3o7LcBW0TuuzQ",B11L7:"1K8q-YJEnyJez5S0yFsPv1M2gPijgWnKK",B22L7:"1luf59C_6kvPoI84a7gnAF3GkFgog_tAj",B22L8:"1UCZx9EuekwTGuvZ1himfmG86wZB_sS4N",B22L9:"1Kia0dpCL5OE5C9-A9vw5sRVDOm0v2ZBl",B22L10:"1OCwJ-g99ik_CH-HYkhc8HE4d-NU0sacZ",B22L11:"1_uAV8ymsBQ41iJSsbmELo00M5Ypn24vL",B22L12:"1XCn8Z0P9G9rX6HCeqEQRNnoi8-9q2koR"};
+          const dec=s=>s.replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"');
+          async function list(id,d=0){const h=await (await fetch("https://drive.google.com/embeddedfolderview?id="+id+"#list",{headers:{"user-agent":"Mozilla/5.0 (compatible; DeutschparadiesLernraum/1.0)"}})).text();
+            const re=/<div class="flip-entry" id="entry-([\w-]+)"[\s\S]*?<a href="([^"]+)"[\s\S]*?<div class="flip-entry-title">([\s\S]*?)<\/div>/g;let m,out=[];
+            while((m=re.exec(h))){const f=/\/folders\//.test(dec(m[2]));const n=dec(m[3]).trim();if(f&&d<2)out.push(...(await list(m[1],d+1)).map(x=>n+"/"+x));else out.push(n)}
+            if(!out.length&&d==0)out.push("(EMPTY, html "+h.length+")");return out}
+          for(const k in F){const l=(await list(F[k])).sort((a,b)=>a.localeCompare(b,"de",{numeric:true}));console.log("=== "+k+" ("+l.length+")");console.log(l.join(" | "))}
+          JS
+          node a.mjs
