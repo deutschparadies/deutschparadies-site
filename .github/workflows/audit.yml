@@ -5,4 +5,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sL -A "Mozilla/5.0 (compatible; DeutschparadiesLernraum/1.0)" "https://drive.google.com/embeddedfolderview?id=1e38ahsFLDcvPPDZe5esYHLKEMWNYJLA8#list" | grep -o 'flip-entry-title">[^<]*' | sed 's/.*">/RES /'; echo RES COUNT; curl -sL -A x 'https://drive.google.com/embeddedfolderview?id=1e38ahsFLDcvPPDZe5esYHLKEMWNYJLA8' | grep -c flip-entry-title; curl -sL -A x 'https://drive.google.com/embeddedfolderview?id=1e38ahsFLDcvPPDZe5esYHLKEMWNYJLA8' | grep -o '<title>[^<]*'
+          curl -sL -o f.bin "https://drive.usercontent.google.com/download?id=1f1zE16sbNrZr-t0AsMzqhZLauFeNLSMO&export=download&confirm=t"; echo "RES dl $(stat -c%s f.bin) $(file -b f.bin | cut -c1-50)"
+          curl -sL -A x 'https://drive.google.com/embeddedfolderview?id=1e38ahsFLDcvPPDZe5esYHLKEMWNYJLA8' > h.html; echo "RES html $(wc -c < h.html) entries $(grep -o 'flip-entry"' h.html | wc -l)"; grep -o 'Sicher_akt[^<"]*' h.html | head -3 | sed 's/^/RES /'
